@@ -46,6 +46,11 @@ Setelah terpasang, konfigurasi Hermes agar memakai endpoint 9Router sesuai pandu
 - `.devcontainer/install-tools.sh`: memasang utilitas dan ttyd.
 - `.devcontainer/start-terminal.sh`: menjalankan terminal browser pada port 7681.
 
+## Dashboard
+
+- Live URL: https://linux.vinzprostore.web.id
+- Cloudflare Pages project: `ai-linux-station`
+
 ## Status saat ini
 
 Dashboard dan konfigurasi dasar Codespaces sudah disiapkan. Hermes Agent dan 9Router belum dipasang otomatis; keduanya perlu dikonfigurasi dari terminal setelah Codespace dibuat.
