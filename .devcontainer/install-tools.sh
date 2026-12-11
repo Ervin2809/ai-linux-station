@@ -12,8 +12,10 @@ npm --version
 echo "==> Installing 9Router"
 sudo npm install -g 9router
 
-echo "==> Installing Hermes Agent (CLI, browser automation skipped to keep setup lighter)"
+echo "==> Installing Hermes Agent (browser automation skipped)"
 curl -fsSL https://hermesagent.com/install.sh | bash -s -- --skip-browser
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
+export PATH="$HOME/.local/bin:$PATH"
 
 echo "==> Installing ttyd web terminal"
 arch="$(uname -m)"
@@ -27,6 +29,6 @@ sudo chmod +x /usr/local/bin/ttyd
 
 echo
 echo "INSTALLATION COMPLETE"
-echo "9Router: $(command -v 9router)"
-echo "Hermes: installed in the user environment; run 'source ~/.bashrc' before first use if needed."
-echo "ttyd: $(ttyd --version 2>&1 | head -n 1)"
+9router --version
+hermes --version
+ttyd --version
