@@ -1,0 +1,29 @@
+{
+  "name": "AI Linux Station",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "forwardPorts": [
+    7681,
+    20128
+  ],
+  "portsAttributes": {
+    "7681": {
+      "label": "Linux Terminal",
+      "onAutoForward": "notify",
+      "visibility": "private"
+    },
+    "20128": {
+      "label": "9Router Dashboard",
+      "onAutoForward": "notify",
+      "visibility": "private"
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/install-tools.sh",
+  "postStartCommand": "bash .devcontainer/start-terminal.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.remote-explorer"
+      ]
+    }
+  }
+}
