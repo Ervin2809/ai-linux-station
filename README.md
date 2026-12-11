@@ -5,52 +5,50 @@ Dashboard web responsif dan konfigurasi Ubuntu untuk menjalankan Linux sementara
 ## Jalankan dari iPhone
 
 1. Login ke GitHub.
-2. Buka [Create Codespace](https://github.com/codespaces/new?repo=Ervin2809/ai-linux-station).
-3. Pilih branch `main`, lalu buat Codespace.
-4. Tunggu proses setup selesai. Codespaces akan meneruskan port `7681` sebagai **private**.
-5. Buka tab **Ports**, lalu pilih **Open in Browser** pada port `7681` untuk terminal Linux.
-6. Port `20128` disiapkan untuk dashboard 9Router setelah router dipasang dan dijalankan.
+2. Buka [Codespaces](https://github.com/codespaces).
+3. Pilih Codespace dari repo `Ervin2809/ai-linux-station`. Jika belum pernah dibuat, gunakan [buat Codespace dari repo ini](https://github.com/codespaces/new?repo=Ervin2809/ai-linux-station).
+4. Untuk menerapkan perubahan konfigurasi terbaru, Codespace perlu dibuat ulang dengan **Rebuild Container** dari Command Palette. Ini hanya perlu dilakukan setelah perubahan konfigurasi devcontainer.
+5. Tunggu proses setup otomatis selesai. Script akan memasang utilitas Linux, Node.js (melalui Dev Container Feature), 9Router, Hermes Agent, dan ttyd.
+6. Buka tab **Ports**, lalu pilih **Open in Browser** pada port `7681` untuk terminal Linux. Pastikan visibilitas port tetap **Private**.
 
-## Instalasi 9Router
+## Port
 
-Di terminal Linux:
+- `7681`: terminal browser (ttyd).
+- `20128`: port dashboard/API 9Router. Port ini diteruskan secara private; proses 9Router perlu dijalankan di terminal setelah setup.
+
+## Setelah instalasi
+
+Periksa hasil setup dari terminal Codespaces dengan:
 
 ```bash
 node --version
-npm install -g 9router
-9router
+9router --version
+hermes --version
+ttyd --version
 ```
 
-9Router memerlukan Node.js 20+ dan dashboard default berjalan di port 20128. Saat pertama kali dibuka, segera ganti password default dan atur provider yang memang kamu punya aksesnya. Instalasi router tidak otomatis memberi akses model AI gratis; provider bisa memiliki kuota, langganan, atau biaya sendiri.
+Jalankan 9Router dengan perintah `9router`. Ikuti instruksi dashboard untuk konfigurasi provider dan kredensial. Jangan menebak nama model atau API key; gunakan data dari provider yang memang kamu punya aksesnya.
 
-Panduan upstream: https://9router.github.io/en/getting-started/quick-start/
+Hermes Agent sudah dipasang, tetapi belum dikonfigurasi untuk memakai provider/model tertentu. Konfigurasi itu perlu dilakukan setelah 9Router disiapkan. Instalasi tool tidak otomatis memberi akses model AI gratis; provider bisa memiliki kuota, langganan, atau biaya sendiri.
 
-## Instalasi Hermes Agent
+Panduan: https://9router.github.io/en/getting-started/quick-start/ dan https://hermes-agent.nousresearch.com/
 
-Ikuti instruksi instalasi resmi Hermes Agent: https://hermes-agent.nousresearch.com/
-
-Setelah terpasang, konfigurasi Hermes agar memakai endpoint 9Router sesuai panduan integrasi resmi. Jangan menebak nama model atau API key; ambil dari dashboard 9Router milikmu.
-
-## Keamanan
+## Keamanan dan batasan
 
 - Port terminal dan 9Router disetel **private** di Codespaces. Jangan ubah menjadi Public.
 - Jangan simpan API key, token Telegram, password, atau file `.env` ke GitHub.
 - Codespaces bukan server 24/7. Sesi dapat berhenti otomatis dan kuota gratis bulanan terbatas.
-- Dashboard statis di GitHub Pages/Cloudflare tidak menjalankan proses Linux. Linux berjalan hanya ketika Codespace aktif.
+- Dashboard statis di Cloudflare tidak menjalankan proses Linux. Linux berjalan hanya ketika Codespace aktif.
 - Jangan menaruh password terminal pada HTML atau JavaScript publik.
 
 ## Struktur
 
 - `index.html`: dashboard web.
-- `.devcontainer/devcontainer.json`: konfigurasi Ubuntu Codespaces dan port privat.
-- `.devcontainer/install-tools.sh`: memasang utilitas dan ttyd.
+- `.devcontainer/devcontainer.json`: konfigurasi Ubuntu Codespaces, Node.js, dan port privat.
+- `.devcontainer/install-tools.sh`: pemasang otomatis yang bisa dijalankan ulang.
 - `.devcontainer/start-terminal.sh`: menjalankan terminal browser pada port 7681.
 
 ## Dashboard
 
 - Live URL: https://linux.vinzprostore.web.id
 - Cloudflare Pages project: `ai-linux-station`
-
-## Status saat ini
-
-Dashboard dan konfigurasi dasar Codespaces sudah disiapkan. Hermes Agent dan 9Router belum dipasang otomatis; keduanya perlu dikonfigurasi dari terminal setelah Codespace dibuat.
