@@ -21,9 +21,13 @@ log "Memeriksa Node.js"
 node --version
 npm --version
 
+log "Menyiapkan direktori aplikasi pengguna"
+mkdir -p "$HOME/.local/bin"
+export PATH="$HOME/.local/bin:$PATH"
+
 log "Memasang 9Router (lewati jika sudah ada)"
 if ! command -v 9router >/dev/null 2>&1; then
-  sudo npm install --global 9router
+  npm install --global --prefix "$HOME/.local" 9router
 else
   echo "9Router sudah terpasang."
 fi
@@ -57,4 +61,4 @@ command -v ttyd
 echo
 echo "INSTALLATION COMPLETE"
 echo "Catatan: 9Router dan Hermes belum dikonfigurasi dengan provider/API key."
-echo "Jangan masukkan API key atau password ke file GitHub.";
+echo "Jangan masukkan API key atau password ke file GitHub."
