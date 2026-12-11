@@ -1,6 +1,11 @@
 {
   "name": "AI Linux Station",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    }
+  },
   "forwardPorts": [
     7681,
     20128
