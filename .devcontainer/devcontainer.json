@@ -8,7 +8,8 @@
   },
   "forwardPorts": [
     7681,
-    20128
+    20128,
+    20129
   ],
   "portsAttributes": {
     "7681": {
@@ -20,6 +21,11 @@
       "label": "9Router Dashboard",
       "onAutoForward": "notify",
       "visibility": "private"
+    },
+    "20129": {
+      "label": "9Router API Relay (API only)",
+      "onAutoForward": "notify",
+      "visibility": "public"
     }
   },
   "postCreateCommand": "bash .devcontainer/install-tools.sh",
