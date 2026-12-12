@@ -1,52 +1,55 @@
 # AI Linux Station
 
-Dashboard web responsif dan konfigurasi Ubuntu untuk menjalankan Linux sementara melalui GitHub Codespaces. Proyek ini terpisah dari repository AL-Store.
+Dashboard web responsif untuk AI chat melalui 9Router dan terminal Linux sementara melalui GitHub Codespaces. Proyek ini terpisah dari repository AL-Store.
 
-## Jalankan dari iPhone
+## Jalankan Codespaces
 
-1. Login ke GitHub.
-2. Buka [Codespaces](https://github.com/codespaces).
-3. Pilih Codespace dari repo `Ervin2809/ai-linux-station`. Jika belum pernah dibuat, gunakan [buat Codespace dari repo ini](https://github.com/codespaces/new?repo=Ervin2809/ai-linux-station).
-4. Untuk menerapkan perubahan konfigurasi terbaru, Codespace perlu dibuat ulang dengan **Rebuild Container** dari Command Palette. Ini hanya perlu dilakukan setelah perubahan konfigurasi devcontainer.
-5. Tunggu proses setup otomatis selesai. Script akan memasang utilitas Linux, Node.js (melalui Dev Container Feature), 9Router, Hermes Agent, dan ttyd.
-6. Buka tab **Ports**, lalu pilih **Open in Browser** pada port `7681` untuk terminal Linux. Pastikan visibilitas port tetap **Private**.
+1. Buka [GitHub Codespaces](https://github.com/codespaces).
+2. Pilih Codespace repo `Ervin2809/ai-linux-station`.
+3. Setelah perubahan konfigurasi devcontainer, jalankan **Rebuild Container** sekali.
+4. Tunggu setup selesai. Port `7681` (terminal), `20128` (dashboard 9Router), dan `20129` (relay API terbatas) akan diteruskan.
+5. Dari terminal, jalankan `9router` jika belum berjalan.
+6. Buka tab **Ports**. Port `7681` dan `20128` harus tetap **Private**. Port `20129` adalah satu-satunya port yang disetel **Public**: relay ini hanya meneruskan `GET /v1/models` dan `POST /v1/chat/completions`, bukan dashboard 9Router.
 
-## Port
+## Kunci keamanan 9Router
 
-- `7681`: terminal browser (ttyd).
-- `20128`: port dashboard/API 9Router. Port ini diteruskan secara private; proses 9Router perlu dijalankan di terminal setelah setup.
+1. Masuk ke dashboard 9Router pada port `20128`.
+2. Ganti password dashboard default jika belum diganti.
+3. Buka **Settings → API Keys**, buat/salin API key.
+4. Aktifkan opsi **Require API Key** untuk endpoint API. Jangan biarkan API tanpa autentikasi.
+5. Jangan kirim API key ke chat, jangan masukkan ke HTML/JavaScript, dan jangan commit ke GitHub.
 
-## Setelah instalasi
+## Hubungkan domain Cloudflare Pages
 
-Periksa hasil setup dari terminal Codespaces dengan:
+Website `https://linux.vinzprostore.web.id` menggunakan Cloudflare Pages project `ai-linux-station`. Di Cloudflare Dashboard buka **Workers & Pages → ai-linux-station → Settings → Variables and Secrets → Production** lalu tambahkan:
 
-```bash
-node --version
-9router --version
-hermes --version
-ttyd --version
-```
+| Nama | Jenis | Nilai |
+| --- | --- | --- |
+| `APP_PASSWORD` | Secret | Password pribadi untuk masuk ke chat website |
+| `ROUTER_API_KEY` | Secret | API key dari Settings → API Keys di 9Router |
+| `ROUTER_BASE_URL` | Variable | `https://<nama-codespace>-20129.app.github.dev/v1` |
 
-Jalankan 9Router dengan perintah `9router`. Ikuti instruksi dashboard untuk konfigurasi provider dan kredensial. Jangan menebak nama model atau API key; gunakan data dari provider yang memang kamu punya aksesnya.
+Untuk nilai `ROUTER_BASE_URL`, buka tab **Ports** Codespaces, klik kanan port `20129`, pilih **Copy Local Address** atau **Open in Browser**, lalu ambil URL HTTPS-nya dan tambahkan `/v1`. Jangan gunakan URL port `20128`.
 
-Hermes Agent sudah dipasang, tetapi belum dikonfigurasi untuk memakai provider/model tertentu. Konfigurasi itu perlu dilakukan setelah 9Router disiapkan. Instalasi tool tidak otomatis memberi akses model AI gratis; provider bisa memiliki kuota, langganan, atau biaya sendiri.
+Setelah menyimpan variable/secret, lakukan redeploy Pages jika perubahan tidak langsung diterapkan. Buka `https://linux.vinzprostore.web.id`, pilih **AI Chat**, masukkan `APP_PASSWORD`, lalu kirim pesan.
 
-Panduan: https://9router.github.io/en/getting-started/quick-start/ dan https://hermes-agent.nousresearch.com/
+## Batasan
 
-## Keamanan dan batasan
-
-- Port terminal dan 9Router disetel **private** di Codespaces. Jangan ubah menjadi Public.
-- Jangan simpan API key, token Telegram, password, atau file `.env` ke GitHub.
-- Codespaces bukan server 24/7. Sesi dapat berhenti otomatis dan kuota gratis bulanan terbatas.
-- Dashboard statis di Cloudflare tidak menjalankan proses Linux. Linux berjalan hanya ketika Codespace aktif.
-- Jangan menaruh password terminal pada HTML atau JavaScript publik.
+- Chat website hanya dapat menjangkau 9Router saat Codespace hidup dan port relay `20129` tersedia.
+- Codespaces dapat berhenti otomatis dan bukan server 24/7. Setelah Codespace berhenti, chat tidak dapat menjangkau 9Router sampai Codespace dinyalakan kembali.
+- Port `20128` (dashboard) dan `7681` (terminal) jangan diubah menjadi Public.
+- Port relay `20129` hanya membuka dua endpoint API yang diizinkan dan meneruskan Bearer API key ke 9Router. **Require API Key wajib aktif di 9Router.**
+- API key dan password hanya disimpan sebagai Cloudflare Secrets, bukan di repository.
+- Model dan penggunaan AI tetap mengikuti kuota/provider yang sudah dikonfigurasi di 9Router.
 
 ## Struktur
 
-- `index.html`: dashboard web.
-- `.devcontainer/devcontainer.json`: konfigurasi Ubuntu Codespaces, Node.js, dan port privat.
-- `.devcontainer/install-tools.sh`: pemasang otomatis yang bisa dijalankan ulang.
-- `.devcontainer/start-terminal.sh`: menjalankan terminal browser pada port 7681.
+- `index.html`: dashboard dan antarmuka chat.
+- `functions/api/chat.js`: backend Pages Function yang memeriksa password dan meneruskan chat ke 9Router.
+- `.devcontainer/router-proxy.mjs`: relay terbatas untuk endpoint API 9Router.
+- `.devcontainer/devcontainer.json`: konfigurasi Ubuntu Codespaces dan port.
+- `.devcontainer/install-tools.sh`: pemasang utilitas, 9Router, Hermes, dan ttyd.
+- `.devcontainer/start-terminal.sh`: menjalankan terminal dan relay API.
 
 ## Dashboard
 
