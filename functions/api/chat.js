@@ -50,6 +50,9 @@ export async function onRequestPost(context) {
       body: JSON.stringify({ model, messages, stream: false })
     });
     const text = await upstream.text();
+    if (upstream.status === 401 || upstream.status === 403) {
+      return json({ error: "9Router menolak API key. Periksa ROUTER_API_KEY di Cloudflare Pages." }, 502);
+    }
     return new Response(text, {
       status: upstream.status,
       headers: {
